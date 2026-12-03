@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CoreLink 留言板</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<section id="登录页">
+  <div class="登录卡片">
+    <div class="标志">CL</div>
+    <h1 id="登录标题">CoreLink 留言板</h1>
+    <p class="副标题">云端共享 · 请输入访问密码</p>
+    <label for="密码输入框">访问密码</label>
+    <input id="密码输入框" type="password" placeholder="请输入密码" autocomplete="current-password" />
+    <p class="提示文字" id="登录提示"></p>
+    <button class="按钮" id="登录按钮" style="width:100%;margin-top:8px">登录</button>
+    <p class="页脚说明">留言保存在云端数据库，所有访客共享</p>
+  </div>
+</section>
+
+<section id="留言页">
+  <header>
+    <div class="品牌区">
+      <div class="标志 小标志">CL</div>
+      <div>
+        <h2 id="页面标题">CoreLink 留言板</h2>
+        <p>发送、接收、编辑与删除留言</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="连接状态"><span class="状态点" id="状态点"></span><span id="状态文字">已连接</span></div>
+      <button class="按钮 次要 小按钮" id="退出按钮">退出登录</button>
+    </div>
+  </header>
+
+  <div class="卡片 编辑区">
+    <div class="两列">
+      <input id="昵称输入框" maxlength="24" placeholder="你的昵称" />
+      <span></span>
+    </div>
+    <textarea id="内容输入框" maxlength="5000" placeholder="写下要发送的信息……"></textarea>
+    <div class="编辑区底部">
+      <span class="字数统计"><span id="字数">0</span> / 5000</span>
+      <button class="按钮" id="发送按钮">发送信息</button>
+    </div>
+  </div>
+
+  <div class="列表标题">
+    <h3>全部留言 <span id="留言总数" style="color:var(--muted);font-weight:400;font-size:13px"></span></h3>
+    <button class="按钮 次要 小按钮" id="刷新按钮">刷新</button>
+  </div>
+  <div id="留言列表"></div>
+</section>
+
+<div class="遮罩" id="编辑遮罩">
+  <div class="弹窗">
+    <h3>编辑留言</h3>
+    <div class="编辑区" style="margin:0">
+      <input id="编辑昵称" maxlength="24" placeholder="昵称" />
+      <textarea id="编辑内容" maxlength="5000" placeholder="内容"></textarea>
+    </div>
+    <div class="弹窗底部">
+      <button class="按钮 次要" id="取消编辑">取消</button>
+      <button class="按钮" id="保存编辑">保存修改</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
