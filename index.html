@@ -32,6 +32,7 @@
     </div>
     <div style="display:flex;align-items:center;gap:14px">
       <div class="连接状态"><span class="状态点" id="状态点"></span><span id="状态文字">已连接</span></div>
+      <button class="按钮 次要 小按钮" id="改名按钮">修改昵称</button>
       <button class="按钮 次要 小按钮" id="退出按钮">退出登录</button>
     </div>
   </header>
@@ -65,6 +66,20 @@
     <div class="弹窗底部">
       <button class="按钮 次要" id="取消编辑">取消</button>
       <button class="按钮" id="保存编辑">保存修改</button>
+    </div>
+  </div>
+</div>
+
+<div class="遮罩" id="改名遮罩">
+  <div class="弹窗">
+    <h3>修改昵称</h3>
+    <div class="编辑区" style="margin:0">
+      <input id="改名输入" maxlength="24" placeholder="新的昵称" />
+      <p class="提示文字" id="改名提示">改名后，你以前用旧昵称发过的留言会一起改成新昵称。</p>
+    </div>
+    <div class="弹窗底部">
+      <button class="按钮 次要" id="取消改名">取消</button>
+      <button class="按钮" id="保存改名">保存</button>
     </div>
   </div>
 </div>

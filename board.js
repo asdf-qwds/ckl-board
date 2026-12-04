@@ -10,6 +10,8 @@
         if (typeof 配置[键] === 'string') 配置[键] = 配置[键].trim();
     });
     var 会话键名 = '留言板云端会话';
+    var 昵称键名 = '留言板昵称';
+    var 我的留言键名 = '留言板我的留言';
     var 表地址 = '/rest/v1/messages';
 
     var 留言 = [];
@@ -48,6 +50,33 @@
     function 清除会话() {
         会话 = null;
         localStorage.removeItem(会话键名);
+    }
+
+    /* ---------- 昵称记忆 ---------- */
+
+    function 读取昵称() {
+        try { return localStorage.getItem(昵称键名) || ''; } catch (错误) { return ''; }
+    }
+
+    function 保存昵称(名字) {
+        try { localStorage.setItem(昵称键名, 名字); } catch (错误) { /* 忽略 */ }
+    }
+
+    function 读取我的编号() {
+        try {
+            var 原文 = localStorage.getItem(我的留言键名);
+            var 列表 = 原文 ? JSON.parse(原文) : [];
+            return Array.isArray(列表) ? 列表 : [];
+        } catch (错误) {
+            return [];
+        }
+    }
+
+    function 记录我的编号(编号) {
+        if (!编号) return;
+        var 列表 = 读取我的编号();
+        if (列表.indexOf(编号) < 0) 列表.push(编号);
+        try { localStorage.setItem(我的留言键名, JSON.stringify(列表.slice(-300))); } catch (错误) { /* 忽略 */ }
     }
 
     function 解析错误(文本, 状态码) {
@@ -290,11 +319,13 @@
         var 按钮 = 取元素('发送按钮');
         按钮.disabled = true;
         try {
-            await 云端请求(表地址, {
+            var 结果 = await 云端请求(表地址, {
                 method: 'POST',
                 headers: { 'Prefer': 'return=representation' },
                 body: JSON.stringify({ nick: 昵称, content: 内容 })
             });
+            if (结果 && 结果[0] && 结果[0].id) 记录我的编号(结果[0].id);
+            保存昵称(昵称);
             取元素('内容输入框').value = '';
             取元素('字数').textContent = '0';
             await 刷新列表();
@@ -350,6 +381,64 @@
         }
     }
 
+    /* ---------- 昵称改名 ---------- */
+
+    function 打开改名() {
+        取元素('改名输入').value = 取元素('昵称输入框').value || 读取昵称();
+        取元素('改名提示').textContent = '改名后，你在本设备发过的留言会一起改成新昵称。';
+        取元素('改名遮罩').classList.add('显示');
+        取元素('改名输入').focus();
+    }
+
+    function 关闭改名() {
+        取元素('改名遮罩').classList.remove('显示');
+    }
+
+    async function 保存改名() {
+        var 名字 = 取元素('改名输入').value.trim();
+        if (!名字) {
+            取元素('改名提示').textContent = '昵称不能为空。';
+            return;
+        }
+
+        var 旧名 = (取元素('昵称输入框').value || 读取昵称() || '').trim();
+        var 按钮 = 取元素('保存改名');
+        按钮.disabled = true;
+        var 编号列表 = 读取我的编号();
+        取元素('改名提示').textContent = '正在同步旧留言…';
+        try {
+            for (var i = 0; i < 编号列表.length; i++) {
+                try {
+                    await 云端请求(表地址 + '?id=eq.' + encodeURIComponent(编号列表[i]), {
+                        method: 'PATCH',
+                        headers: { 'Prefer': 'return=minimal' },
+                        body: JSON.stringify({ nick: 名字, updated_at: new Date().toISOString() })
+                    });
+                } catch (错误) { /* 单条失败不影响其它 */ }
+            }
+
+            /* 本设备没记过编号的旧留言：按旧昵称一起改（同一个昵称视为同一个人） */
+            if (旧名 && 旧名 !== 名字) {
+                try {
+                    await 云端请求(表地址 + '?nick=eq.' + encodeURIComponent(旧名), {
+                        method: 'PATCH',
+                        headers: { 'Prefer': 'return=minimal' },
+                        body: JSON.stringify({ nick: 名字, updated_at: new Date().toISOString() })
+                    });
+                } catch (错误) { /* 忽略 */ }
+            }
+
+            保存昵称(名字);
+            取元素('昵称输入框').value = 名字;
+            关闭改名();
+            await 刷新列表();
+        } catch (错误) {
+            取元素('改名提示').textContent = 错误.message;
+        } finally {
+            按钮.disabled = false;
+        }
+    }
+
     async function 退出登录() {
         try {
             if (会话) {
@@ -393,6 +482,16 @@
         取元素('发送按钮').onclick = 发送留言;
         取元素('刷新按钮').onclick = 刷新列表;
         取元素('退出按钮').onclick = 退出登录;
+        取元素('改名按钮').onclick = 打开改名;
+        取元素('取消改名').onclick = 关闭改名;
+        取元素('保存改名').onclick = 保存改名;
+        取元素('改名输入').addEventListener('keydown', function (事件) {
+            if (事件.key === 'Enter') 保存改名();
+        });
+        取元素('改名遮罩').addEventListener('click', function (事件) {
+            if (事件.target === 取元素('改名遮罩')) 关闭改名();
+        });
+        取元素('昵称输入框').value = 读取昵称();
         取元素('取消编辑').onclick = 关闭编辑;
         取元素('保存编辑').onclick = 保存编辑;
         取元素('内容输入框').addEventListener('input', function (事件) {
